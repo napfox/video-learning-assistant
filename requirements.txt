@@ -1,0 +1,16 @@
+# 视频学习助手 V2 - 依赖文件
+#
+# V2 同样使用纯 Python 标准库，零 pip 依赖！
+#
+# 标准库依赖（Python 自带，无需安装）：
+#   http.server  - HTTP 服务器
+#   sqlite3      - 数据库
+#   json, os, sys, subprocess, threading, webbrowser
+#
+# 浏览器：
+#   任意现代浏览器（Chrome / Edge / Firefox）
+#   启动后自动打开，无需手动操作
+#
+# 可选工具：
+#   ffmpeg / ffprobe - 更准确的视频时长获取
+#     winget install ffmpeg

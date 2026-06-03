@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📺 视频学习助手 V2</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="logo">📺</span>
+            <div>
+                <div class="brand-title">视频学习助手</div>
+                <div class="brand-subtitle">Study Assistant V2</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a class="nav-item active" data-view="videos" onclick="switchView('videos')">
+                <span class="nav-icon">📋</span> 视频列表
+                <span class="badge" id="badge-total">0</span>
+            </a>
+            <a class="nav-item" data-view="stats" onclick="switchView('stats')">
+                <span class="nav-icon">📊</span> 学习统计
+            </a>
+            <a class="nav-item" data-view="records" onclick="switchView('records')">
+                <span class="nav-icon">📝</span> 学习记录
+            </a>
+        </nav>
+
+        <div class="sidebar-section">
+            <div class="section-header">
+                <span>📁 文件夹</span>
+                <button class="btn-icon" onclick="addFolder()" title="添加文件夹">+</button>
+            </div>
+            <div class="folder-list" id="folder-list">
+                <div class="empty-hint">暂无文件夹，点击 + 添加</div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">就绪</span>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <!-- 视频列表视图 -->
+        <div class="view active" id="view-videos">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h1 class="page-title" id="videos-title">📋 全部视频</h1>
+                    <span class="count-tag" id="video-count">0 个</span>
+                </div>
+                <div class="topbar-right">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="搜索视频名称..." id="search-input" oninput="onSearch()">
+                    </div>
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">全部</button>
+                        <button class="filter-btn" data-filter="watched" onclick="setFilter('watched', this)">✅ 已看完</button>
+                        <button class="filter-btn" data-filter="in_progress" onclick="setFilter('in_progress', this)">📖 学习中</button>
+                        <button class="filter-btn" data-filter="unwatched" onclick="setFilter('unwatched', this)">📕 未开始</button>
+                    </div>
+                    <button class="btn btn-secondary" onclick="batchMark(true)">全部标已看</button>
+                    <button class="btn btn-secondary" onclick="batchMark(false)">全部标未看</button>
+                    <button class="btn btn-primary" onclick="scanFolder()">🔄 扫描</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="video-table" id="video-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="setSort('file_name')">视频名称 <span class="sort-arrow"></span></th>
+                            <th class="sortable col-dur" onclick="setSort('duration_seconds')">时长 <span class="sort-arrow"></span></th>
+                            <th class="sortable col-prog" onclick="setSort('total_watch_time')">学习进度 <span class="sort-arrow"></span></th>
+                            <th class="sortable col-status" onclick="setSort('is_watched')">状态 <span class="sort-arrow"></span></th>
+                            <th class="sortable col-watch" onclick="setSort('total_watch_time')">已看时长 <span class="sort-arrow"></span></th>
+                            <th class="sortable col-date" onclick="setSort('last_opened')">最后打开 <span class="sort-arrow"></span></th>
+                            <th class="col-actions">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="video-tbody">
+                        <tr><td colspan="7" class="empty-row">请先添加文件夹并扫描视频</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 学习统计视图 -->
+        <div class="view" id="view-stats">
+            <div class="topbar">
+                <h1 class="page-title">📊 学习统计</h1>
+                <button class="btn btn-secondary" onclick="refreshStats()">🔄 刷新</button>
+            </div>
+            <div class="stats-grid" id="stats-grid">
+                <!-- JS 动态生成 -->
+            </div>
+            <div class="chart-section">
+                <div class="chart-header">📈 最近30天学习时长</div>
+                <canvas id="daily-chart" width="900" height="260"></canvas>
+            </div>
+            <div class="chart-section">
+                <div class="chart-header">🕐 学习时段分布</div>
+                <div class="peak-chart" id="peak-chart"></div>
+            </div>
+        </div>
+
+        <!-- 学习记录视图 -->
+        <div class="view" id="view-records">
+            <div class="topbar">
+                <h1 class="page-title">📝 学习记录</h1>
+                <div class="topbar-right">
+                    <label>📅 从</label>
+                    <input type="date" id="rec-from" class="date-input" onchange="refreshRecords()">
+                    <label>至</label>
+                    <input type="date" id="rec-to" class="date-input" onchange="refreshRecords()">
+                    <button class="btn btn-primary" onclick="refreshRecords()">🔍 查询</button>
+                    <button class="btn btn-secondary" onclick="exportCSV()">📥 导出CSV</button>
+                </div>
+            </div>
+            <div class="records-summary" id="records-summary"></div>
+            <div class="table-container">
+                <table class="record-table" id="record-table">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>视频名称</th>
+                            <th class="col-dur">学习时长</th>
+                            <th>开始时间</th>
+                            <th>结束时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="record-tbody">
+                        <tr><td colspan="5" class="empty-row">暂无记录</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- 学习计时器弹窗 -->
+    <div class="modal-overlay" id="timer-modal">
+        <div class="modal timer-modal">
+            <div class="timer-header">
+                <span>⏱ 正在学习</span>
+                <button class="btn-icon close-btn" onclick="stopTimer()">✕</button>
+            </div>
+            <div class="timer-body">
+                <div class="timer-video-name" id="timer-video-name">-</div>
+                <div class="timer-display" id="timer-display">00:00:00</div>
+                <div class="timer-info" id="timer-info"></div>
+                <div class="timer-actions">
+                    <button class="btn btn-warning" id="btn-pause" onclick="togglePause()">⏸ 暂停</button>
+                    <button class="btn btn-danger" onclick="stopTimer()">⏹ 结束学习</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
